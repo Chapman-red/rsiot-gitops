@@ -26,7 +26,7 @@ spec:
       containers:
         - name: alerts
           # тег обновляет конвейер CI коммитом бота
-          image: ghcr.io/chapman-red/alerts:PLACEHOLDER
+          image: ghcr.io/chapman-red/alerts:b20f4b8d30e608cb4e075d00409f419a0cb97e83
           imagePullPolicy: IfNotPresent
           env:
             - name: APP_VERSION

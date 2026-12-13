@@ -17,6 +17,14 @@ function json(res, code, payload) {
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, "http://localhost");
 
+  // тело читаем вручную: у http-сервера нет req.body
+  const chunks = [];
+  req.on("data", (c) => chunks.push(c));
+  req.on("end", () => handle(req, res, url, Buffer.concat(chunks).toString("utf-8")));
+});
+
+function handle(req, res, url, rawBody) {
+
   if (req.method === "GET" && url.pathname === "/") {
     return json(res, 200, {
       service: SERVICE,
@@ -39,7 +47,7 @@ const server = http.createServer((req, res) => {
     const room = url.pathname.split("/")[2];
     let body = {};
     try {
-      body = JSON.parse(req.body || "{}");
+      body = JSON.parse(rawBody || "{}");
     } catch (e) {
       return json(res, 400, { error: "invalid_json" });
     }
@@ -51,7 +59,7 @@ const server = http.createServer((req, res) => {
   }
 
   return json(res, 404, { error: "not_found" });
-});
+}
 
 server.listen(PORT, () => {
   console.log(JSON.stringify({ ts: new Date().toISOString(), event: "server_started", service: SERVICE, version: VERSION, port: PORT }));

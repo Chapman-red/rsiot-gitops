@@ -54,7 +54,8 @@ jobs:
           text = p.read_text(encoding="utf-8")
           owner = os.environ["GITHUB_REPOSITORY_OWNER"].lower()
           text = re.sub(r"image: ghcr\.io/[^\s:]+/alerts:[^\s]+", f"image: ghcr.io/{owner}/alerts:{sha}", text)
-          text = re.sub(r'value: "[0-9a-f]{40}"', f'value: "{sha}"', text)
+          text = re.sub(r'(name: APP_VERSION\s*\n\s*value: ")[^"]*(")',
+                        lambda m: m.group(1) + sha + m.group(2), text)
           p.write_text(text, encoding="utf-8")
           print("bumped to", sha)
           PY

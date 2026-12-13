@@ -40,7 +40,7 @@ jobs:
           set -euo pipefail
           # Docker требует имя репозитория в нижнем регистре, а логин аккаунта — Chapman-red
           OWNER="${GITHUB_REPOSITORY_OWNER,,}"
-          IMAGE="ghcr.io/$OWNER/alerts:${GITHUB_SHA}"
+          IMAGE="ghcr.io/$OWNER/alerts:${{ github.sha }}"
           docker build -t "$IMAGE" app
           docker push "$IMAGE"
           echo "pushed $IMAGE"

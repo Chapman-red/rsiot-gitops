@@ -1,0 +1,13 @@
+=== self-heal: ручное удаление Deployment ===
+2026-12-13T12:29:52Z
+deployment.apps "alerts" deleted from gitops32 namespace
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/alerts   2/2     2            2           20s
+
+NAME                          READY   STATUS        RESTARTS   AGE
+pod/alerts-5c4cbf84cb-b5t6p   1/1     Terminating   0          19m
+pod/alerts-5c4cbf84cb-l8hnk   1/1     Running       0          20s
+pod/alerts-5c4cbf84cb-tvknm   1/1     Terminating   0          19m
+pod/alerts-5c4cbf84cb-zxj7p   1/1     Running       0          20s
+
+Argo: Synced / Healthy

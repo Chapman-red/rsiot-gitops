@@ -1,0 +1,26 @@
+=== полный путь коммита ===
+85cc4d4 Revert "infra: ЗАВЕДОМО ПЛОХОЕ изменение — несуществующий тег образа"
+b943645 infra: ЗАВЕДОМО ПЛОХОЕ изменение — несуществующий тег образа
+7a302e8 infra: bump alerts image to 36fb2e3
+36fb2e3 app: читать тело запроса в http-сервере; ci: APP_VERSION тоже бампается SHA
+cee5bc3 infra: bump alerts image to b20f4b8
+
+--- CI-прогоны ---
+36fb2e3 gitops-ci success
+b20f4b8 gitops-ci success
+d52714b gitops-ci failure
+
+--- Argo CD ---
+revision: 85cc4d4b4f5ac28b1e0693e1d5f65a680350c62e
+status: Synced / Healthy
+--- кластер ---
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                                                                SELECTOR
+deployment.apps/alerts   2/2     2            2           26s   alerts       ghcr.io/chapman-red/alerts:36fb2e3d43026ccea08f401d97b7707994a4b670   app.kubernetes.io/name=alerts
+
+NAME                          READY   STATUS        RESTARTS   AGE   IP            NODE                       NOMINATED NODE   READINESS GATES
+pod/alerts-5c4cbf84cb-b5t6p   1/1     Terminating   0          19m   10.244.0.17   gitops-lab-control-plane   <none>           <none>
+pod/alerts-5c4cbf84cb-l8hnk   1/1     Running       0          26s   10.244.0.22   gitops-lab-control-plane   <none>           <none>
+pod/alerts-5c4cbf84cb-tvknm   1/1     Terminating   0          19m   10.244.0.16   gitops-lab-control-plane   <none>           <none>
+pod/alerts-5c4cbf84cb-zxj7p   1/1     Running       0          26s   10.244.0.23   gitops-lab-control-plane   <none>           <none>
+--- сервис ---
+{"service":"alerts","version":"36fb2e3d43026ccea08f401d97b7707994a4b670","student":{"id":"230232","github":"Chapman-red","variant":32},"config":{"alarmMoisturePct":80,"namespace":"gitops32"}}

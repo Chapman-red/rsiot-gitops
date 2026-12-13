@@ -1,0 +1,38 @@
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/alerts   2/2     2            2           102s
+
+NAME                          READY   STATUS    RESTARTS   AGE
+pod/alerts-5c4cbf84cb-b5t6p   1/1     Running   0          102s
+pod/alerts-5c4cbf84cb-tvknm   1/1     Running   0          102s
+alerts-gitops32   Synced        Healthy
+--- после плохого коммита b943645 ---
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/alerts   2/2     1            2           3m22s
+
+NAME                          READY   STATUS             RESTARTS   AGE
+pod/alerts-5c4cbf84cb-b5t6p   1/1     Running            0          3m22s
+pod/alerts-5c4cbf84cb-tvknm   1/1     Running            0          3m22s
+pod/alerts-9f87dfc-ktfwn      0/1     ImagePullBackOff   0          52s
+alerts-gitops32   Synced        Progressing
+--- после git revert ---
+85cc4d4 Revert "infra: ЗАВЕДОМО ПЛОХОЕ изменение — несуществующий тег образа"
+b943645 infra: ЗАВЕДОМО ПЛОХОЕ изменение — несуществующий тег образа
+7a302e8 infra: bump alerts image to 36fb2e3
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/alerts   2/2     1            2           4m54s
+
+NAME                          READY   STATUS             RESTARTS   AGE
+pod/alerts-5c4cbf84cb-b5t6p   1/1     Running            0          4m54s
+pod/alerts-5c4cbf84cb-tvknm   1/1     Running            0          4m54s
+pod/alerts-9f87dfc-ktfwn      0/1     ImagePullBackOff   0          2m24s
+alerts-gitops32   Synced        Progressing
+
+--- после git revert 85cc4d4 ---
+
+NAME                      READY   STATUS    RESTARTS   AGE
+alerts-5c4cbf84cb-b5t6p   1/1     Running   0          8m36s
+alerts-5c4cbf84cb-tvknm   1/1     Running   0          8m36s
+sync revision: 85cc4d4b4f5ac28b1e0693e1d5f65a680350c62e
+status: Synced / Healthy
+
+

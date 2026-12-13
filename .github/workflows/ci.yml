@@ -1,0 +1,69 @@
+name: gitops-ci
+
+on:
+  push:
+    branches: [main]
+    # конвейер реагирует только на код приложения; коммит бота в infra/ не зацикливает его
+    paths: [app/**]
+
+permissions:
+  contents: write   # коммит бампа тега
+  packages: write   # push в GHCR
+
+jobs:
+  build-push-bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # нужен полный SHA и право пушить коммит бота
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Тесты приложения
+        working-directory: app
+        run: node --test test/
+
+      - name: Login GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Сборка и push образа с тегом SHA
+        run: |
+          set -euo pipefail
+          IMAGE="ghcr.io/${{ github.repository_owner }}/alerts:${GITHUB_SHA}"
+          docker build -t "$IMAGE" app
+          docker push "$IMAGE"
+          echo "pushed $IMAGE"
+
+      - name: Бамп тега образа в infra/deployment.yaml
+        run: |
+          python3 - <<'PY'
+          import os, re, pathlib
+          sha = os.environ["GITHUB_SHA"]
+          p = pathlib.Path("infra/deployment.yaml")
+          text = p.read_text(encoding="utf-8")
+          text = re.sub(r"image: ghcr\.io/[^\s:]+/alerts:[^\s]+", f"image: ghcr.io/{os.environ['GITHUB_REPOSITORY_OWNER']}/alerts:{sha}", text)
+          text = re.sub(r'value: "[0-9a-f]{40}"', f'value: "{sha}"', text)
+          p.write_text(text, encoding="utf-8")
+          print("bumped to", sha)
+          PY
+
+      - name: Коммит бота
+        run: |
+          set -euo pipefail
+          git config user.name "gitops-bot"
+          git config user.email "gitops-bot@users.noreply.github.com"
+          git add infra/deployment.yaml
+          if git diff --cached --quiet; then
+            echo "тег уже совпадает с SHA — коммит не нужен"
+            exit 0
+          fi
+          git commit -m "infra: bump alerts image to ${GITHUB_SHA:0:7}"
+          git push origin HEAD:main

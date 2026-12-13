@@ -26,11 +26,11 @@ spec:
       containers:
         - name: alerts
           # тег обновляет конвейер CI коммитом бота
-          image: ghcr.io/chapman-red/alerts:b20f4b8d30e608cb4e075d00409f419a0cb97e83
+          image: ghcr.io/chapman-red/alerts:36fb2e3d43026ccea08f401d97b7707994a4b670
           imagePullPolicy: IfNotPresent
           env:
             - name: APP_VERSION
-              value: "PLACEHOLDER"
+              value: "36fb2e3d43026ccea08f401d97b7707994a4b670"
             - name: PORT
               value: "8112"
           ports:

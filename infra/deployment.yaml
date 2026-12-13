@@ -26,7 +26,7 @@ spec:
       containers:
         - name: alerts
           # тег обновляет конвейер CI коммитом бота
-          image: ghcr.io/chapman-red/alerts:36fb2e3d43026ccea08f401d97b7707994a4b670
+          image: ghcr.io/chapman-red/alerts:broken-tag-0000
           imagePullPolicy: IfNotPresent
           env:
             - name: APP_VERSION

@@ -1,6 +1,7 @@
 name: gitops-ci
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     # конвейер реагирует только на код приложения; коммит бота в infra/ не зацикливает его
@@ -37,7 +38,9 @@ jobs:
       - name: Сборка и push образа с тегом SHA
         run: |
           set -euo pipefail
-          IMAGE="ghcr.io/${{ github.repository_owner }}/alerts:${GITHUB_SHA}"
+          # Docker требует имя репозитория в нижнем регистре, а логин аккаунта — Chapman-red
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+          IMAGE="ghcr.io/$OWNER/alerts:${GITHUB_SHA}"
           docker build -t "$IMAGE" app
           docker push "$IMAGE"
           echo "pushed $IMAGE"
@@ -49,7 +52,8 @@ jobs:
           sha = os.environ["GITHUB_SHA"]
           p = pathlib.Path("infra/deployment.yaml")
           text = p.read_text(encoding="utf-8")
-          text = re.sub(r"image: ghcr\.io/[^\s:]+/alerts:[^\s]+", f"image: ghcr.io/{os.environ['GITHUB_REPOSITORY_OWNER']}/alerts:{sha}", text)
+          owner = os.environ["GITHUB_REPOSITORY_OWNER"].lower()
+          text = re.sub(r"image: ghcr\.io/[^\s:]+/alerts:[^\s]+", f"image: ghcr.io/{owner}/alerts:{sha}", text)
           text = re.sub(r'value: "[0-9a-f]{40}"', f'value: "{sha}"', text)
           p.write_text(text, encoding="utf-8")
           print("bumped to", sha)
